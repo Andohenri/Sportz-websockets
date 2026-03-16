@@ -6,11 +6,10 @@ function sendJson(ws, data) {
 }
 
 function broadcast(wss, data) {
-  const message = JSON.stringify(data);
-  wss.forEach((client) => {
-    if (client.readyState !== WebSocket.OPEN) return;
-    client.send(message);
-  });
+  for (const client of wss.clients) {
+    if (client.readyState !== WebSocket.OPEN) continue;
+    client.send(JSON.stringify(data));
+  }
 }
 
 export function attachWebSocketServer(server) {
@@ -21,6 +20,11 @@ export function attachWebSocketServer(server) {
   });
 
   wss.on("connection", (ws) => {
+    ws.isAlive = true;
+    ws.on("pong", () => {
+      ws.isAlive = true;
+    });
+
     sendJson(ws, { type: "welcome" });
 
     ws.on("message", (message) => {
@@ -30,6 +34,21 @@ export function attachWebSocketServer(server) {
     ws.on("error", (error) => {
       console.error("WebSocket error:", error);
     });
+  });
+
+  const interval = setInterval(() => {
+    for (const ws of wss.clients) {
+      if (!ws.isAlive) {
+        ws.terminate();
+        continue;
+      }
+      ws.isAlive = false;
+      ws.ping();
+    }
+  }, 30000);
+
+  wss.on("close", () => {
+    clearInterval(interval);
   });
 
   function broadcastMatchCreated(match) {
