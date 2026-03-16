@@ -2,6 +2,7 @@ import "dotenv/config";
 import express from "express";
 import http from "http";
 import { matcheRouter } from "./src/routes/match.route.js";
+import { commentaryRouter } from "./src/routes/commentary.route.js";
 import { attachWebSocketServer } from "./src/ws/server.js";
 import { securityMiddleware } from "./src/arcjet.js";
 
@@ -20,9 +21,11 @@ app.get("/", (req, res) => {
 app.use(securityMiddleware());
 
 app.use("/matches", matcheRouter);
+app.use("/matches/:id/commentary", commentaryRouter);
 
-const { broadcastMatchCreated } = attachWebSocketServer(server);
+const { broadcastMatchCreated, broadcastCommentary } = attachWebSocketServer(server);
 app.locals.broadcastMatchCreated = broadcastMatchCreated;
+app.locals.broadcastCommentary = broadcastCommentary;
 
 server.listen(PORT, HOST, () => {
   const baseUrl = `http://${HOST}:${PORT}`;

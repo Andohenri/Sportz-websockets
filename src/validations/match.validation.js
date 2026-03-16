@@ -20,8 +20,18 @@ export const createMatchSchema = z.object({
   awayTeam: z.string().min(1),
   startTime: z.iso.datetime(),
   endTime: z.iso.datetime(),
-  homeScore: z.coerce.number().int().nonnegative(),
-  awayScore: z.coerce.number().int().nonnegative(),
+  homeScore: z
+    .preprocess(
+      (value) => (value === "" || value == null ? undefined : value),
+      z.coerce.number().int().nonnegative().optional(),
+    )
+    .transform((value) => value ?? 0),
+  awayScore: z
+    .preprocess(
+      (value) => (value === "" || value == null ? undefined : value),
+      z.coerce.number().int().nonnegative().optional(),
+    )
+    .transform((value) => value ?? 0),
 }).superRefine((data, ctx) => {
   const start = new Date(data.startTime);
   const end = new Date(data.endTime);
