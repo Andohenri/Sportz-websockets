@@ -18,7 +18,7 @@ matcheRouter.get("/", async (req, res) => {
   if (!parsed.success) {
     return res.status(400).json({
       message: "Invalid query parameters.",
-      details: JSON.stringify(parsed.error.issues, null, 2),
+      details: parsed.error.issues,
     });
   }
 
@@ -30,8 +30,7 @@ matcheRouter.get("/", async (req, res) => {
       .from(match)
       .orderBy(desc(match.createdAt))
       .limit(limit);
-      console.log(matches);
-      
+    console.log(matches);
 
     return res.status(200).json({ data: matches });
   } catch (error) {
@@ -44,16 +43,15 @@ matcheRouter.get("/", async (req, res) => {
 
 matcheRouter.post("/", async (req, res) => {
   const parsed = createMatchSchema.safeParse(req.body);
-  const {
-    data: { startTime, endTime, homeScore, awayScore },
-  } = parsed;
 
   if (!parsed.success) {
     return res.status(400).json({
       message: "Invalid match data.",
-      details: JSON.stringify(parsed.error.issues, null, 2),
+      details: parsed.error.issues,
     });
   }
+
+  const { startTime, endTime, homeScore, awayScore } = parsed.data;
 
   try {
     const [event] = await db
@@ -67,6 +65,10 @@ matcheRouter.post("/", async (req, res) => {
         status: getMatchStatus(startTime, endTime),
       })
       .returning();
+
+    if (res.locals.broadcastMatchCreated) {
+      res.locals.broadcastMatchCreated(event);
+    }
 
     res.status(201).json({ data: event });
     if (!event) {

@@ -1,8 +1,14 @@
+import "dotenv/config";
 import express from "express";
+import http from "http";
 import { matcheRouter } from "./src/routes/match.route.js";
+import { attachWebSocketServer } from "./src/ws/server.js";
+
+const PORT = Number(process.env.PORT || 8000);
+const HOST = process.env.HOST || "localhost";
 
 const app = express();
-const PORT = 8000;
+const server = http.createServer(app);
 
 app.use(express.json());
 
@@ -12,6 +18,12 @@ app.get("/", (req, res) => {
 
 app.use("/matches", matcheRouter);
 
-app.listen(PORT, () => {
-  console.log(`Server is running at http://localhost:${PORT}`);
+const { broadcastMatchCreated } = attachWebSocketServer(server);
+app.locals.broadcastMatchCreated = broadcastMatchCreated;
+
+server.listen(PORT, HOST, () => {
+  const baseUrl = `http://${HOST}:${PORT}`;
+  console.log(`Server is running at ${baseUrl}`);
+  console.log(`Websocket server is running on ${baseUrl.replace("http", "ws")}/ws`);
 });
+
