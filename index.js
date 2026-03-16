@@ -3,6 +3,7 @@ import express from "express";
 import http from "http";
 import { matcheRouter } from "./src/routes/match.route.js";
 import { attachWebSocketServer } from "./src/ws/server.js";
+import { securityMiddleware } from "./src/arcjet.js";
 
 const PORT = Number(process.env.PORT || 8000);
 const HOST = process.env.HOST || "localhost";
@@ -15,6 +16,8 @@ app.use(express.json());
 app.get("/", (req, res) => {
   res.json({ message: "Welcome to the Sportz API!" });
 });
+
+app.use(securityMiddleware());
 
 app.use("/matches", matcheRouter);
 

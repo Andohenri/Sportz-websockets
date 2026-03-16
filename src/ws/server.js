@@ -1,4 +1,5 @@
 import { WebSocket, WebSocketServer } from "ws";
+import { wsArcjet } from "../arcjet.js";
 
 function sendJson(ws, data) {
   if (ws.readyState !== WebSocket.OPEN) return;
@@ -19,7 +20,23 @@ export function attachWebSocketServer(server) {
     maxPayload: 1024 * 1024,
   });
 
-  wss.on("connection", (ws) => {
+  wss.on("connection", async (ws, req) => {
+    if (wsArcjet) {
+      try {
+        const decision = await wsArcjet.protect(req);
+        if (decision.isDenied()) {
+          const code = decision.reason.isRateLimit() ? 1013 : 1008;
+          const reason = decision.reason.isRateLimit() ? "Rate limit exceeded" : "Access denied";
+          ws.close(code, reason);
+          return;
+        }
+      } catch (e) {
+        console.error("Arcjet WebSocket protection error:", e);
+        ws.close(1011, "Internal server error");
+        return;
+      }
+    }
+    
     ws.isAlive = true;
     ws.on("pong", () => {
       ws.isAlive = true;
@@ -40,7 +57,6 @@ export function attachWebSocketServer(server) {
     for (const ws of wss.clients) {
       if (!ws.isAlive) {
         ws.terminate();
-        continue;
       }
       ws.isAlive = false;
       ws.ping();
