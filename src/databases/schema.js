@@ -10,8 +10,8 @@ export const match = pgTable('match', {
   status: matchStatusEnum('status').notNull().default('scheduled'),
   startTime: timestamp('start_time').notNull(),
   endTime: timestamp('end_time'),
-  homeScore: text('home_score').notNull().default(0),
-  awayScore: text('away_score').notNull().default(0),
+  homeScore: integer('home_score').notNull().default(0),
+  awayScore: integer('away_score').notNull().default(0),
   createdAt: timestamp('created_at').notNull().defaultNow()
 })
 

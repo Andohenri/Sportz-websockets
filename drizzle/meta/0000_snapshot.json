@@ -1,5 +1,5 @@
 {
-  "id": "d7059ed6-87fc-44f6-81f5-016f99e2732b",
+  "id": "6c30e659-adcd-458b-9d67-41ef5fe7bc49",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -154,14 +154,14 @@
         },
         "home_score": {
           "name": "home_score",
-          "type": "text",
+          "type": "integer",
           "primaryKey": false,
           "notNull": true,
           "default": 0
         },
         "away_score": {
           "name": "away_score",
-          "type": "text",
+          "type": "integer",
           "primaryKey": false,
           "notNull": true,
           "default": 0
